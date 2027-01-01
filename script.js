@@ -3,6 +3,23 @@
    ========================================================================== */
 
 const FORMSPREE_URL = 'https://formspree.io/f/xaqvogor';
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbws-VUrBWzieBwWdy25y197HMzwg6q4S4wPHQxVsuTa7FoTBIf9hVi2s_GT0-4SVUAi/exec';
+
+// Secondary, best-effort backup copy of every submission straight into a
+// Google Sheet, so a lead/quiz is never lost to an email provider's spam
+// filter. Fired in parallel with the Formspree submit, never blocks the UI,
+// and any failure here is silently ignored - Formspree remains the primary,
+// user-facing path. `text/plain` content-type avoids a CORS preflight,
+// which Apps Script web apps don't handle.
+function sendToSheetsBackup(payload) {
+  try {
+    fetch(SHEETS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+    }).catch(() => {});
+  } catch (err) {}
+}
 
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -16,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ===== 2. LEAD FORM SUBMISSIONS (shared by all 3 forms: name + phone + age) ===== */
-  function setupLeadForm({ formId, nameId, phoneId, ageId, btnId, msgId, location, onSuccess }) {
+  function setupLeadForm({ formId, nameId, phoneId, ageId, emailId, genderWrapId, btnId, msgId, location, onSuccess }) {
     const form = document.getElementById(formId);
     const btn = document.getElementById(btnId);
     const msg = document.getElementById(msgId);
@@ -27,6 +44,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const nameEl = document.getElementById(nameId);
       const phoneEl = document.getElementById(phoneId);
       const ageEl = document.getElementById(ageId);
+      const emailEl = document.getElementById(emailId);
+      const genderWrap = document.getElementById(genderWrapId);
 
       let valid = true;
       if (!nameEl.value.trim()) {
@@ -52,6 +71,22 @@ document.addEventListener('DOMContentLoaded', () => {
         ageEl.style.outline = 'none';
       }
 
+      const emailValid = emailEl && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim());
+      if (!emailValid) {
+        emailEl.style.outline = '2px solid var(--red-marker)';
+        valid = false;
+      } else {
+        emailEl.style.outline = 'none';
+      }
+
+      const genderInput = genderWrap ? genderWrap.querySelector('input:checked') : null;
+      if (!genderInput) {
+        if (genderWrap) genderWrap.style.outline = '2px solid var(--red-marker)';
+        valid = false;
+      } else {
+        if (genderWrap) genderWrap.style.outline = 'none';
+      }
+
       if (!valid) return;
 
       if (btn) {
@@ -64,25 +99,29 @@ document.addEventListener('DOMContentLoaded', () => {
       // quiz submission that follows it, so the two separate Formspree
       // entries for the same person can be matched up by searching this ID.
       const leadId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const leadPayload = {
+        'מזהה ליד': leadId,
+        'שם מלא': nameEl.value.trim(),
+        'טלפון': phoneEl.value.trim(),
+        'אימייל': emailEl.value.trim(),
+        'גיל': age,
+        'מין': genderInput.value,
+        'מקור הפנייה': location,
+        'תאריך': now.toLocaleDateString('he-IL'),
+        'שעה': now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
+      };
+      sendToSheetsBackup(leadPayload);
       try {
         const res = await fetch(FORMSPREE_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({
-            'מזהה ליד': leadId,
-            'שם מלא': nameEl.value.trim(),
-            'טלפון': phoneEl.value.trim(),
-            'גיל': age,
-            'מקור הפנייה': location,
-            'תאריך': now.toLocaleDateString('he-IL'),
-            'שעה': now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
-          }),
+          body: JSON.stringify(leadPayload),
         });
 
         if (res.ok) {
           form.style.display = 'none';
           if (msg) msg.style.display = 'block';
-          if (typeof onSuccess === 'function') onSuccess({ name: nameEl.value.trim(), phone: phoneEl.value.trim(), age, leadId, location });
+          if (typeof onSuccess === 'function') onSuccess({ name: nameEl.value.trim(), phone: phoneEl.value.trim(), email: emailEl.value.trim(), age, gender: genderInput.value, leadId, location });
         } else {
           if (btn) {
             btn.disabled = false;
@@ -100,18 +139,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
   setupLeadForm({
     formId: 'Lead-Form-2', nameId: 'Name-2', phoneId: 'Phone-2', ageId: 'Age-2',
+    emailId: 'Email-2', genderWrapId: 'Gender-2',
     btnId: 'submit-btn-2', msgId: 'success-msg-2', location: 'טופס אמצע העמוד',
     onSuccess: openOnboardingQuiz,
   });
 
   setupLeadForm({
     formId: 'Lead-Form-Cta', nameId: 'Name-Cta', phoneId: 'Phone-Cta', ageId: 'Age-Cta',
+    emailId: 'Email-Cta', genderWrapId: 'Gender-Cta',
     btnId: 'submit-btn-cta', msgId: 'success-msg-cta', location: 'טופס תחתית העמוד',
     onSuccess: openOnboardingQuiz,
   });
 
   setupLeadForm({
     formId: 'Lead-Form-Modal', nameId: 'Name-Modal', phoneId: 'Phone-Modal', ageId: 'Age-Modal',
+    emailId: 'Email-Modal', genderWrapId: 'Gender-Modal',
     btnId: 'submit-btn-modal', msgId: 'success-msg-modal', location: 'פופאפ מכפתור ראשי',
     onSuccess: openOnboardingQuiz,
   });
@@ -249,34 +291,38 @@ document.addEventListener('DOMContentLoaded', () => {
         if (submitBtn) submitBtn.disabled = true;
 
         const now = new Date();
+        const quizPayload = {
+          'מקור הפנייה': 'שאלון התאמה',
+          // Links this quiz submission back to the original lead
+          // submission (same lead_id) and repeats the contact details
+          // directly here too, so the quiz answers are immediately
+          // readable without having to cross-reference two Formspree
+          // entries by hand.
+          'מזהה ליד': currentLead ? currentLead.leadId : null,
+          'שם הליד': currentLead ? currentLead.name : null,
+          'טלפון הליד': currentLead ? currentLead.phone : null,
+          'אימייל הליד': currentLead ? currentLead.email : null,
+          'גיל הליד': currentLead ? currentLead.age : null,
+          'מין הליד': currentLead ? currentLead.gender : null,
+          'מקור הליד': currentLead ? currentLead.location : null,
+          'סוג התהליך המבוקש': formData.get('q1_process'),
+          'מצב חיים': statusValue,
+          'מטרות': goals.join(' | '),
+          'ניסיון בהשקעות': formData.get('q4_experience'),
+          'מה כבר ניסו לעשות': formData.get('q5_tried'),
+          'מצב עו״ש': formData.get('q6_balance'),
+          'סך חסכונות': formData.get('q7_savings'),
+          'חיסכון חודשי': formData.get('q8_monthly_savings'),
+          'רמת חשיבות (1-5)': formData.get('q9_importance'),
+          'תאריך': now.toLocaleDateString('he-IL'),
+          'שעה': now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
+        };
+        sendToSheetsBackup(quizPayload);
         try {
           await fetch(FORMSPREE_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({
-              'מקור הפנייה': 'שאלון התאמה',
-              // Links this quiz submission back to the original lead
-              // submission (same lead_id) and repeats the contact details
-              // directly here too, so the quiz answers are immediately
-              // readable without having to cross-reference two Formspree
-              // entries by hand.
-              'מזהה ליד': currentLead ? currentLead.leadId : null,
-              'שם הליד': currentLead ? currentLead.name : null,
-              'טלפון הליד': currentLead ? currentLead.phone : null,
-              'גיל הליד': currentLead ? currentLead.age : null,
-              'מקור הליד': currentLead ? currentLead.location : null,
-              'סוג התהליך המבוקש': formData.get('q1_process'),
-              'מצב חיים': statusValue,
-              'מטרות': goals.join(' | '),
-              'ניסיון בהשקעות': formData.get('q4_experience'),
-              'מה כבר ניסו לעשות': formData.get('q5_tried'),
-              'מצב עו״ש': formData.get('q6_balance'),
-              'סך חסכונות': formData.get('q7_savings'),
-              'חיסכון חודשי': formData.get('q8_monthly_savings'),
-              'רמת חשיבות (1-5)': formData.get('q9_importance'),
-              'תאריך': now.toLocaleDateString('he-IL'),
-              'שעה': now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
-            }),
+            body: JSON.stringify(quizPayload),
           });
         } catch (err) {
           // Even if the network request fails, don't block the user with an

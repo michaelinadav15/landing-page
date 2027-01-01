@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="assets/logo/buffett-pajama-logo.png" />
-  <link rel="stylesheet" href="style.css?v=124" />
+  <link rel="stylesheet" href="style.css?v=126" />
   <script type="text/javascript">
     (function (c, l, a, r, i, t, y) {
       c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) };
@@ -294,6 +294,12 @@
               <span class="field-wrap"><input type="text" name="Name" id="Name-2" placeholder="שם מלא" required class="round-text-field" autocomplete="name" /></span>
               <span class="field-wrap"><input type="tel" name="Phone" id="Phone-2" placeholder="מספר טלפון" required class="round-text-field" autocomplete="tel" dir="ltr" style="text-align:right" /></span>
               <span class="field-wrap"><input type="number" name="Age" id="Age-2" placeholder="גיל" required class="round-text-field" min="14" max="99" inputmode="numeric" /></span>
+              <span class="field-wrap"><input type="email" name="Email" id="Email-2" placeholder="אימייל" required class="round-text-field" autocomplete="email" dir="ltr" style="text-align:right" /></span>
+              <div class="gender-toggle" id="Gender-2">
+                <span class="gender-toggle-title">מין:</span>
+                <label class="gender-pill-btn"><input type="radio" name="Gender-2" value="אישה" required /><span>אישה</span></label>
+                <label class="gender-pill-btn"><input type="radio" name="Gender-2" value="גבר" /><span>גבר</span></label>
+              </div>
               <span class="lead-consent-row">
                 <input type="checkbox" id="Consent-2" name="Consent" required />
                 <label for="Consent-2">קראתי ואני מאשר/ת את <a href="terms-of-service.html" target="_blank" rel="noopener">תנאי השימוש</a> ואת <a href="privacy-policy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></label>
@@ -772,6 +778,12 @@
               <span class="field-wrap"><input type="text" name="Name" id="Name-Cta" placeholder="שם מלא" required class="round-text-field" autocomplete="name" /></span>
               <span class="field-wrap"><input type="tel" name="Phone" id="Phone-Cta" placeholder="טלפון נייד" required class="round-text-field" autocomplete="tel" dir="ltr" style="text-align:right" /></span>
               <span class="field-wrap"><input type="number" name="Age" id="Age-Cta" placeholder="גיל" required class="round-text-field" min="14" max="99" inputmode="numeric" /></span>
+              <span class="field-wrap"><input type="email" name="Email" id="Email-Cta" placeholder="אימייל" required class="round-text-field" autocomplete="email" dir="ltr" style="text-align:right" /></span>
+              <div class="gender-toggle" id="Gender-Cta">
+                <span class="gender-toggle-title">מין:</span>
+                <label class="gender-pill-btn"><input type="radio" name="Gender-Cta" value="אישה" required /><span>אישה</span></label>
+                <label class="gender-pill-btn"><input type="radio" name="Gender-Cta" value="גבר" /><span>גבר</span></label>
+              </div>
               <span class="lead-consent-row">
                 <input type="checkbox" id="Consent-Cta" name="Consent" required />
                 <label for="Consent-Cta">קראתי ואני מאשר/ת את <a href="terms-of-service.html" target="_blank" rel="noopener">תנאי השימוש</a> ואת <a href="privacy-policy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></label>
@@ -829,6 +841,12 @@
           <span class="field-wrap"><input type="text" name="Name" id="Name-Modal" placeholder="שם מלא" required class="round-text-field" autocomplete="name" /></span>
           <span class="field-wrap"><input type="tel" name="Phone" id="Phone-Modal" placeholder="טלפון נייד" required class="round-text-field" autocomplete="tel" dir="ltr" style="text-align:right" /></span>
           <span class="field-wrap"><input type="number" name="Age" id="Age-Modal" placeholder="גיל" required class="round-text-field" min="14" max="99" inputmode="numeric" /></span>
+          <span class="field-wrap"><input type="email" name="Email" id="Email-Modal" placeholder="אימייל" required class="round-text-field" autocomplete="email" dir="ltr" style="text-align:right" /></span>
+          <div class="gender-toggle" id="Gender-Modal">
+            <span class="gender-toggle-title">מין:</span>
+            <label class="gender-pill-btn"><input type="radio" name="Gender-Modal" value="אישה" required /><span>אישה</span></label>
+            <label class="gender-pill-btn"><input type="radio" name="Gender-Modal" value="גבר" /><span>גבר</span></label>
+          </div>
           <span class="lead-consent-row">
             <input type="checkbox" id="Consent-Modal" name="Consent" required />
             <label for="Consent-Modal">קראתי ואני מאשר/ת את <a href="terms-of-service.html" target="_blank" rel="noopener">תנאי השימוש</a> ואת <a href="privacy-policy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></label>
@@ -1052,7 +1070,7 @@
   <!-- Reading guide bar that follows the mouse (shown only when the feature is on) -->
   <div class="a11y-reading-guide" id="a11y-reading-guide" aria-hidden="true"></div>
 
-  <script src="script.js?v=45"></script>
+  <script src="script.js?v=47"></script>
 </body>
 
 </html>

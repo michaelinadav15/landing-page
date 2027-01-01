@@ -761,6 +761,59 @@ body {
   outline-offset: 2px !important;
 }
 
+/* ===== GENDER TOGGLE (lead forms) ===== */
+.gender-toggle {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #FFFFFF;
+  border-radius: var(--radius-pill);
+  padding: 10px 20px;
+  transition: outline 0.2s ease;
+}
+
+.gender-toggle-title {
+  font-weight: 800;
+  color: var(--text-dark);
+  font-size: 1rem;
+}
+
+.gender-pill-btn {
+  position: relative;
+  cursor: pointer;
+}
+
+.gender-pill-btn input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.gender-pill-btn span {
+  display: inline-block;
+  padding: 8px 20px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid #E0E0E0;
+  font-weight: 700;
+  color: var(--text-dark);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.gender-pill-btn input:checked + span {
+  background: var(--blue-primary-texture);
+  border-color: var(--blue-primary);
+  color: #FFFFFF;
+}
+
+.gender-pill-btn input:focus-visible + span {
+  outline: 3px solid var(--blue-primary);
+  outline-offset: 2px;
+}
+
 /* Distinguished callout box for highlighted single-idea statements inside a
    larger paragraph block — modeled on the reference site's quote boxes:
    subtle background, colored accent border, no shouting colors or weight. */

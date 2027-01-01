@@ -1,43 +1,53 @@
 /*
   ================================================================
-  GOOGLE APPS SCRIPT — שמירת לידים מדף הנחיתה לגוגל שיטס
+  GOOGLE APPS SCRIPT — שמירת לידים ושאלונים מדף הנחיתה לגוגל שיטס
   ================================================================
+
+  הקוד הזה יוצר אוטומטית שני טאבים בגיליון: "לידים" ו-"שאלונים",
+  וגם יוצר את הכותרות (שמות העמודות) לבד, לפי השדות שמגיעים מהדף.
+  אין צורך להכין כותרות מראש.
 
   הוראות הגדרה (פעם אחת בלבד):
   ─────────────────────────────
-  1. פתח את Google Sheets ב:  https://sheets.google.com
-     צור גיליון חדש עם השם שתרצה (למשל: "לידים — השקעות בלי חליפות")
+  1. פתח את הגיליון שיצרת ב-sheets.google.com
 
-  2. בשורה הראשונה (כותרות), הכנס בעמודות A-E:
-     A1: שם מלא
-     B1: טלפון
-     C1: שלב
-     D1: תאריך
-     E1: שעה
+  2. מהתפריט העליון: Extensions → Apps Script
+     (או: תוספים → Apps Script)
 
-  3. מהתפריט העליון: Extensions → Apps Script
-     (או כלים → עורך סקריפטים)
-
-  4. מחק את כל הקוד הקיים, ו-הדבק את הקוד הבא:
+  3. מחק את כל הקוד הקיים בעורך, ו-הדבק את הקוד הבא:
   ─────────────────────────────────────────────────
 */
 
 // ← העתק מכאן
 
-const SHEET_NAME = 'Sheet1'; // שנה לשם טאב הגיליון אם שינית אותו
+const LEAD_SHEET_NAME = 'לידים';
+const QUIZ_SHEET_NAME = 'שאלונים';
 
 function doPost(e) {
   try {
     const data = JSON.parse(e.postData.contents);
-    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
 
-    sheet.appendRow([
-      data.name    || '',
-      data.phone   || '',
-      data.segment || '',
-      data.date    || new Date().toLocaleDateString('he-IL'),
-      data.time    || new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
-    ]);
+    const isQuiz = !!data['סוג התהליך המבוקש'] || data['מקור הפנייה'] === 'שאלון התאמה';
+    const sheetName = isQuiz ? QUIZ_SHEET_NAME : LEAD_SHEET_NAME;
+
+    let sheet = ss.getSheetByName(sheetName);
+    if (!sheet) sheet = ss.insertSheet(sheetName);
+
+    let headers = sheet.getLastColumn() > 0
+      ? sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0]
+      : [];
+
+    Object.keys(data).forEach(key => {
+      if (headers.indexOf(key) === -1) headers.push(key);
+    });
+
+    if (headers.length > 0) {
+      sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    }
+
+    const row = headers.map(h => (data[h] !== undefined && data[h] !== null ? data[h] : ''));
+    sheet.appendRow(row);
 
     return ContentService
       .createTextOutput(JSON.stringify({ status: 'ok' }))
@@ -61,32 +71,22 @@ function doGet() {
 
 /*
   ─────────────────────────────────────────────────
-  5. לחץ Save (Ctrl+S)
+  4. לחץ Save (Ctrl+S) - ייתכן שיבקש שם לפרויקט, תן כל שם.
 
-  6. לחץ "Deploy" → "New deployment"
-     - Type: Web app
+  5. לחץ "Deploy" (כחול, למעלה מימין) → "New deployment"
+     - ליד "Select type" תלחץ על גלגל השיניים ותבחר "Web app"
      - Execute as: Me
      - Who has access: Anyone
      → לחץ Deploy
+     (ייתכן שתתבקש לאשר הרשאות - תאשר הכל)
 
-  7. העתק את ה-URL שמופיע (נראה כמו:
-     https://script.google.com/macros/s/XXXXXXXX/exec)
-
-  8. פתח את קובץ script.js בתיקיית דף הנחיתה.
-     שורה 5: שנה את הערך של SHEETS_URL מ:
-       'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE'
-     ל-URL שהעתקת:
-       'https://script.google.com/macros/s/XXXXXXXX/exec'
-
-  9. שמור את script.js — הטופס מחובר!
+  6. יופיע URL שנראה כך:
+     https://script.google.com/macros/s/XXXXXXXX/exec
+     העתק אותו ושלח אותו ל-Claude כדי לחבר את הדף אליו.
 
   ─────────────────────────────────────────────────
-  בדיקה:
-  - פתח את דף הנחיתה בדפדפן
-  - מלא את הטופס ולחץ שלח
-  - פתח את הגיליון בגוגל שיטס — צריכה להופיע שורה חדשה
-
-  שים לב: שינויים בקוד ה-Apps Script דורשים
-  Deployment חדש (Deploy → New deployment) — לא עריכה ישירה.
+  שים לב: אם בעתיד תשנה את הקוד הזה, צריך Deploy חדש
+  (Deploy → Manage deployments → עריכה → Version: New → Deploy)
+  עריכה רגילה בלי Deploy חדש לא נכנסת לתוקף.
   ─────────────────────────────────────────────────
 */
