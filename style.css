@@ -761,6 +761,18 @@ body {
   outline-offset: 2px !important;
 }
 
+/* Honeypot - positioned off-screen rather than display:none/visibility:hidden,
+   since some bots specifically skip fields hidden that way. A real visitor
+   never sees or reaches it. */
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* ===== GENDER TOGGLE (lead forms) ===== */
 .gender-toggle {
   flex: 1 1 100%;

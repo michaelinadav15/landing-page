@@ -33,6 +33,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ===== 2. LEAD FORM SUBMISSIONS (shared by all 3 forms: name + phone + age) ===== */
+  // Matches a real Israeli mobile number: 05X-XXXXXXX (10 digits starting
+  // 05), optionally written with a +972/972 prefix instead of the leading 0.
+  const ISRAELI_MOBILE_RE = /^(?:0|972)5\d{8}$/;
+
   function setupLeadForm({ formId, nameId, phoneId, ageId, emailId, genderWrapId, btnId, msgId, location, onSuccess }) {
     const form = document.getElementById(formId);
     const btn = document.getElementById(btnId);
@@ -41,6 +45,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+
+      // Honeypot: a field no real visitor can see or fill, only a bot that
+      // blindly fills every form field would. If it's filled, fake a normal
+      // success and silently drop the submission - nothing is sent anywhere.
+      const honeypot = form.querySelector('.hp-field');
+      if (honeypot && honeypot.value) {
+        form.style.display = 'none';
+        if (msg) msg.style.display = 'block';
+        return;
+      }
+
       const nameEl = document.getElementById(nameId);
       const phoneEl = document.getElementById(phoneId);
       const ageEl = document.getElementById(ageId);
@@ -56,7 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const digits = phoneEl.value.replace(/\D/g, '');
-      if (digits.length < 9 || digits.length > 12) {
+      if (!ISRAELI_MOBILE_RE.test(digits)) {
         phoneEl.style.outline = '2px solid var(--red-marker)';
         valid = false;
       } else {
