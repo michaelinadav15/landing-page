@@ -136,6 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (res.ok) {
           form.style.display = 'none';
           if (msg) msg.style.display = 'block';
+          if (typeof fbq === 'function') fbq('track', 'Lead');
           if (typeof onSuccess === 'function') onSuccess({ name: nameEl.value.trim(), phone: phoneEl.value.trim(), email: emailEl.value.trim(), age, gender: genderInput.value, leadId, location });
         } else {
           if (btn) {
@@ -345,6 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
           // the lead form itself; this is bonus context.
         }
 
+        if (typeof fbq === 'function') fbq('track', 'CompleteRegistration');
         quizForm.hidden = true;
         if (quizThankYou) quizThankYou.hidden = false;
       });
